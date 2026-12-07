@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة أكواد الحركة والتنقل والواجهة</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --code-bg: #070b14;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --border: #253252;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 14px 56px;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .search {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.98rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--accent);
+    }
+
+    .list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    .desc {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    pre {
+      margin: 0;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    .copy {
+      margin-top: 10px;
+      background: var(--accent);
+      color: #04111d;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .copy.done {
+      background: var(--ok);
+      color: #052e16;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>مكتبة أكواد الحركة والتنقل</h1>
+    <p class="sub">اكتب في البحث (مثلاً: سرعه، نطه، تنقل، كاميرا، واجهة) وانسخ الكود المطلوب.</p>
+
+    <input id="q" class="search" type="text" placeholder="ابحث عن أداة أو ميزة... مثل: سرعه، نطه، تنقل، كاميرا" />
+    <div id="list" class="list"></div>
+  </div>
+
+  <script>
+    const items = [
+      {
+        title: "تحديد السرعة (1 إلى 100000) مع زر تاكيد السرعه",
+        desc: "واجهة إدخال رقمية للسرعة مع زر باسم تاكيد السرعه وتطبيقها تلقائياً بعد إعادة الظهور.",
+        code: `local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local currentSpeed = 16
+
+local function applySpeed(val)
+\tlocal char = player.Character
+\tlocal hum = char and char:FindFirstChildOfClass("Humanoid")
+\tif hum then
+\t\tpcall(function() hum.WalkSpeed = val end)
+\tend
+end
+
+player.CharacterAdded:Connect(function(char)
+\tlocal hum = char:WaitForChild("Humanoid", 10)
+\tif hum then
+\t\tpcall(function() hum.WalkSpeed = currentSpeed end)
+\tend
+end)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SpeedControlGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 230, 0, 110)
+frame.Position = UDim2.new(0.5, -115, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(20, 27, 45)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(1, -20, 0, 34)
+box.Position = UDim2.new(0, 10, 0, 12)
+box.PlaceholderText = "السرعة (1 - 100000)"
+box.Text = tostring(currentSpeed)
+box.BackgroundColor3 = Color3.fromRGB(10, 15, 28)
+box.TextColor3 = Color3.fromRGB(255, 255, 255)
+box.Parent = frame
+
+local confirmBtn = Instance.new("TextButton")
+confirmBtn.Size = UDim2.new(1, -20, 0, 36)
+confirmBtn.Position = UDim2.new(0, 10, 0, 56)
+confirmBtn.Text = "تاكيد السرعه"
+confirmBtn.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
+confirmBtn.TextColor3 = Color3.fromRGB(5, 15, 25)
+confirmBtn.Font = Enum.Font.GothamBold
+confirmBtn.Parent = frame
+
+confirmBtn.MouseButton1Click:Connect(function()
+\tlocal num = tonumber(box.Text)
+\tif num then
+\t\tcurrentSpeed = math.clamp(math.floor(num), 1, 100000)
+\t\tbox.Text = tostring(currentSpeed)
+\t\tapplySpeed(currentSpeed)
+\tend
+end)`
+      },
+      {
+        title: "تحديد النطة (50 إلى 10000) مع زر تاكيد النطه",
+        desc: "يسمح بإدخال قوة القفز ضمن النطاق المحدد وتأكيدها عبر زر تاكيد النطه.",
+        code: `local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local currentJump = 50
+
+local function applyJump(val)
+\tlocal char = player.Character
+\tlocal hum = char and char:FindFirstChildOfClass("Humanoid")
+\tif hum then
+\t\tpcall(function()
+\t\t\thum.UseJumpPower = true
+\t\t\thum.JumpPower = val
+\t\tend)
+\tend
+end
+
+player.CharacterAdded:Connect(function(char)
+\tlocal hum = char:WaitForChild("Humanoid", 10)
+\tif hum then
+\t\tpcall(function()
+\t\t\thum.UseJumpPower = true
+\t\t\thum.JumpPower = currentJump
+\t\tend)
+\tend
+end)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "JumpControlGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 230, 0, 110)
+frame.Position = UDim2.new(0.5, -115, 0.5, 0)
+frame.BackgroundColor3 = Color3.fromRGB(20, 27, 45)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(1, -20, 0, 34)
+box.Position = UDim2.new(0, 10, 0, 12)
+box.PlaceholderText = "النطة (50 - 10000)"
+box.Text = tostring(currentJump)
+box.BackgroundColor3 = Color3.fromRGB(10, 15, 28)
+box.TextColor3 = Color3.fromRGB(255, 255, 255)
+box.Parent = frame
+
+local confirmBtn = Instance.new("TextButton")
+confirmBtn.Size = UDim2.new(1, -20, 0, 36)
+confirmBtn.Position = UDim2.new(0, 10, 0, 56)
+confirmBtn.Text = "تاكيد النطه"
+confirmBtn.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+confirmBtn.TextColor3 = Color3.fromRGB(5, 25, 12)
+confirmBtn.Font = Enum.Font.GothamBold
+confirmBtn.Parent = frame
+
+confirmBtn.MouseButton1Click:Connect(function()
+\tlocal num = tonumber(box.Text)
+\tif num then
+\t\tcurrentJump = math.clamp(math.floor(num), 50, 10000)
+\t\tbox.Text = tostring(currentJump)
+\t\tapplyJump(currentJump)
+\tend
+end)`
+      },
+      {
+        title: "قائمة التنقل إلى اللاعبين الموجودين في الخادم",
+        desc: "زر يعرض قائمة باللاعبين الحاليين وعند الضغط على اسم لاعب ينتقل اللاعب إلى موقعه.",
+        code: `local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PlayerTeleportGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(0, 160, 0, 38)
+toggleBtn.Position = UDim2.new(0, 16, 0.25, 0)
+toggleBtn.Text = "قائمة اللاعبين"
+toggleBtn.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
+toggleBtn.TextColor3 = Color3.fromRGB(5, 15, 25)
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.Parent = gui
+
+local listFrame = Instance.new("ScrollingFrame")
+listFrame.Size = UDim2.new(0, 190, 0, 210)
+listFrame.Position = UDim2.new(0, 16, 0.25, 44)
+listFrame.Visible = false
+listFrame.BackgroundColor3 = Color3.fromRGB(20, 27, 45)
+listFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+listFrame.Parent = gui
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 6)
+layout.Parent = listFrame
+
+local function refreshPlayers()
+\tfor _, child in ipairs(listFrame:GetChildren()) do
+\t\tif child:IsA("TextButton") then child:Destroy() end
+\tend
+
+\tlocal yCount = 0
+\tfor _, plr in ipairs(Players:GetPlayers()) do
+\t\tif plr ~= player then
+\t\t\tlocal btn = Instance.new("TextButton")
+\t\t\tbtn.Size = UDim2.new(1, -12, 0, 32)
+\t\t\tbtn.Text = plr.Name
+\t\t\tbtn.BackgroundColor3 = Color3.fromRGB(35, 45, 70)
+\t\t\tbtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+\t\t\tbtn.Parent = listFrame
+
+\t\t\tbtn.MouseButton1Click:Connect(function()
+\t\t\t\tlocal targetRoot = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+\t\t\t\tlocal myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+\t\t\t\tif targetRoot and myRoot then
+\t\t\t\t\tpcall(function()
+\t\t\t\t\t\tmyRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)
+\t\t\t\t\tend)
+\t\t\t\tend
+\t\t\tend)
+\t\t\tyCount += 1
+\t\tend
+\tend
+\tlistFrame.CanvasSize = UDim2.new(0, 0, 0, yCount * 38)
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+\tlistFrame.Visible = not listFrame.Visible
+\tif listFrame.Visible then refreshPlayers() end
+end)`
+      },
+      {
+        title: "حركة موجهة باتجاه الكاميرا (Camera Direction)",
+        desc: "تحرك الشخصية في الاتجاه الذي تشير إليه الكاميرا أثناء التفعيل، وتعمل مع عصا التحكم في الجوال.",
+        code: `local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local enabled = false
+local moveSpeed = 40
+
+local function getCharacterParts()
+\tlocal char = player.Character
+\tlocal hum = char and char:FindFirstChildOfClass("Humanoid")
+\tlocal root = char and char:FindFirstChild("HumanoidRootPart")
+\treturn hum, root
+end
+
+RunService.RenderStepped:Connect(function(dt)
+\tif not enabled then return end
+\tlocal hum, root = getCharacterParts()
+\tif not hum or not root then return end
+
+\tlocal moveDir = hum.MoveDirection
+\tif moveDir.Magnitude > 0.05 then
+\t\tlocal lookDir = camera.CFrame.LookVector.Unit
+\t\tlocal rightDir = camera.CFrame.RightVector.Unit
+\t\tlocal localInput = root.CFrame:VectorToObjectSpace(moveDir)
+\t\tlocal desiredDir = (lookDir * (-localInput.Z)) + (rightDir * localInput.X)
+\t\tif desiredDir.Magnitude > 0.01 then
+\t\t\troot.CFrame = root.CFrame + (desiredDir.Unit * moveSpeed * dt)
+\t\tend
+\tend
+end)
+
+-- لتبديل الحالة من زر أو دالة: enabled = not enabled`
+      }
+    ];
+
+    const qInput = document.getElementById("q");
+    const listEl = document.getElementById("list");
+
+    const esc = (s) =>
+      s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+    function render() {
+      const term = qInput.value.trim().toLowerCase();
+      const filtered = items.filter(
+        (x) =>
+          !term ||
+          x.title.toLowerCase().includes(term) ||
+          x.desc.toLowerCase().includes(term) ||
+          x.code.toLowerCase().includes(term)
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card">لا توجد نتائج مطابقة.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (item, i) => `
+          <article class="card">
+            <h3 class="title">${esc(item.title)}</h3>
+            <p class="desc">${esc(item.desc)}</p>
+            <div class="box"><pre id="c-${i}">${esc(item.code)}</pre></div>
+            <button class="copy" data-id="c-${i}">نسخ الكود</button>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    qInput.addEventListener("input", render);
+
+    listEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy");
+      if (!btn) return;
+      const pre = document.getElementById(btn.dataset.id);
+      if (!pre) return;
+
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        const old = btn.textContent;
+        btn.textContent = "تم النسخ ✓";
+        btn.classList.add("done");
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove("done");
+        }, 1500);
+      } catch {
+        btn.textContent = "انسخ يدوياً";
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
